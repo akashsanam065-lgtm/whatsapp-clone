@@ -170,6 +170,25 @@ export function createApp({ db, bus, storage, clientIp, cookieAttrs = 'SameSite=
     await publish(topics, { type: 'typing', convId: conv, userId: me, on: req.body?.on !== false });
   });
 
+  // WebRTC signaling. No media passes through the server; it only relays messages between members.
+  route('post', `${C}/call`, ['call', 180, 60], async (me, req) => {
+    const conv = u.uuid(req.params.id);
+    const b = req.body ?? {};
+    const action = String(b.action || '');
+    if (!['invite', 'accept', 'decline', 'hangup', 'busy', 'offer', 'answer', 'ice'].includes(action)) {
+      throw new ApiError(400, 'bad_request', 'Bad call action.');
+    }
+    const kind = b.kind === 'video' ? 'video' : 'audio';
+    const callId = typeof b.callId === 'string' && /^[A-Za-z0-9_-]{8,48}$/.test(b.callId) ? b.callId : null;
+    if (!callId) throw new ApiError(400, 'bad_request', 'Missing call id.');
+    const to = b.to == null ? null : u.uuid(b.to);
+    const data = b.data == null ? null : b.data;
+    // Reuses typing's membership check + topic lookup (no schema change needed).
+    const topics = await db.rpc('api_typing', { p_user: me, p_conv: conv });
+    await publish(topics, { type: 'call', convId: conv, from: me, action, kind, callId, to, data });
+    return { ok: true };
+  });
+
   route('post', `${C}/receipt`, ['receipt', 240, 60], async (me, req) => {
     const conv = u.uuid(req.params.id);
     const r = await db.rpc('api_receipt', { p_user: me, p_conv: conv, p_delivered: u.id(req.body?.delivered ?? 0), p_read: u.id(req.body?.read ?? 0) });

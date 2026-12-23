@@ -5,6 +5,7 @@ import { h, icon, iconBtn, avatar, listTime, toast, popoverOpen } from './dom.js
 import { createChat, summary, kindIcon, tick } from './chat.js';
 import { createPanel, createProfile, connectDialog, myLinkBox } from './panel.js';
 import { pick, squareAvatar } from './media.js';
+import { startCall, handleCallEvent } from './call.js';
 
 const app = document.getElementById('app');
 const wide = matchMedia('(min-width: 1180px)');
@@ -100,6 +101,7 @@ function shell() {
   S.on('me', () => { drawMe(); drawList(); if (!state.active) chat.render(); });
   S.on('list', drawList);
   S.on('thread', layout);
+  S.onCall(handleCallEvent);
   let warn;
   S.on('live', () => { clearTimeout(warn); if (state.live) offline.hidden = true; else warn = setTimeout(() => { offline.hidden = false; }, 4000); });
   mobile.addEventListener('change', drawList);

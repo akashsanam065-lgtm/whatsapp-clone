@@ -3,6 +3,7 @@ import { state } from './store.js';
 import { h, icon, iconBtn, avatar, time, day, sameDay, lastSeen, rich, menu, dialog, copy, bytes, toast, confirm } from './dom.js';
 import { emojiPicker, onlyEmoji } from './emoji.js';
 import { pick, previewAndSend, lightbox } from './media.js';
+import { startCall } from './call.js';
 
 const LABEL = { image: 'Photo', video: 'Video', audio: 'Audio', document: 'Document' };
 const KIND_ICON = { image: 'image', video: 'play', audio: 'music', document: 'file' };
@@ -210,6 +211,8 @@ export function createChat({ onBack, onInfo, emptyView }) {
       input, els.send));
     root.replaceChildren(
       h('header.chat-head', iconBtn('back', 'Back to chats', onBack, 'only-mobile'), els.head,
+        iconBtn('phone', 'Audio call', () => startCall(shown, 'audio')),
+        iconBtn('video', 'Video call', () => startCall(shown, 'video')),
         iconBtn('info', 'Chat details', onInfo, 'not-mobile'),
         iconBtn('more', 'More', (e) => menu(e.currentTarget, [
           { icon: 'info', label: S.active()?.isGroup ? 'Group details' : 'Contact details', run: onInfo },

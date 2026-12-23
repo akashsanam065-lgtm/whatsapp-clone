@@ -1,7 +1,7 @@
 // Local adapters: an embedded Postgres (PGlite), Socket.IO and files on disk.
 // `npm run dev` gives you the whole app with no accounts or keys.
 import { createServer } from 'node:http';
-import { readFile, writeFile, mkdir, stat, rm } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, stat, rm, rename } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,20 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export async function startLocal({ port = 3000, dataDir = null, filesDir }) {
   if (dataDir) await mkdir(dataDir, { recursive: true });
   await mkdir(filesDir, { recursive: true });
-  const pg = new PGlite(dataDir ?? undefined);
+  let pg;
+  try {
+    pg = new PGlite(dataDir ?? undefined);
+    // Probe early: a persisted local DB can become unusable (e.g. interrupted/crashed previous run).
+    await pg.query('select 1');
+  } catch (e) {
+    if (!dataDir) throw e;
+    await pg?.close?.().catch(() => {});
+    const bad = `${dataDir}.bad-${Date.now()}`;
+    console.warn(`[linkconnect] Local database failed to start (${e.message}). Moving old data to ${bad} and creating a fresh one.`);
+    await rename(dataDir, bad).catch(async () => { await rm(dataDir, { recursive: true, force: true }); });
+    await mkdir(dataDir, { recursive: true });
+    pg = new PGlite(dataDir);
+  }
   if (!(await pg.query("select 1 from pg_tables where tablename = 'users' and schemaname = 'public'")).rows.length) {
     await pg.exec('create role anon; create role authenticated; create role service_role;');
     await pg.exec(await readFile(path.join(root, 'supabase/migrations/0001_linkconnect.sql'), 'utf8'));

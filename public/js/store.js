@@ -22,6 +22,8 @@ export function changed(...topics) {
   });
   topics.forEach((t) => dirty.add(t));
 }
+let callHandler = null;
+export const onCall = (fn) => { callHandler = fn; };
 
 export const myId = () => state.me.id;
 export const personalLink = () => `${location.origin}/c/${state.me.linkToken}`;
@@ -151,6 +153,7 @@ export async function loadOlder(id) {
 
 async function handle(e) {
   const c = state.convs.get(e.convId);
+  if (e.type === 'call') { if (e.from !== myId()) callHandler?.(e); return; }
   if (e.type === 'user') { patchUser(e.user.id, e.user); return changed('list', 'thread', 'panel'); }
   if (e.type === 'presence') { patchUser(e.userId, { online: e.online, lastSeen: e.lastSeen }); return changed('list', 'thread', 'panel'); }
   if (e.type === 'conversation') {

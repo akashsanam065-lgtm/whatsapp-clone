@@ -344,3 +344,27 @@ dialog::backdrop { background: rgb(6 18 13 / .55); }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+/* ---------------------------------------------------------------- calls */
+.call-overlay { position: fixed; inset: 0; z-index: 70; background: rgba(8,16,13,.72); display: grid; place-items: center; padding: 20px; animation: fade .15s; }
+.call-card { width: min(860px, 100%); background: var(--surface); color: var(--ink); border-radius: 24px; box-shadow: var(--pop); overflow: hidden; display: grid; gap: 16px; padding: 18px; }
+.call-media { position: relative; min-height: min(56dvh, 520px); background: #0b1411; border-radius: 18px; overflow: hidden; display: grid; place-items: center; }
+.call-media.audio-only { min-height: 180px; background: linear-gradient(180deg, #173128, #0d1915); }
+.call-remote { width: 100%; height: 100%; object-fit: cover; background: #000; }
+.call-media.audio-only .call-remote { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.call-local { position: absolute; right: 14px; bottom: 14px; width: min(28vw, 220px); aspect-ratio: 4/3; object-fit: cover; border-radius: 14px; background: #18241f; box-shadow: var(--pop); border: 2px solid rgba(255,255,255,.18); }
+.call-media.audio-only .call-local { display: none; }
+.call-top { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 4px 10px; }
+.call-top h2 { font-size: 28px; overflow-wrap: anywhere; }
+.call-status { color: var(--soft); font-size: 15px; min-height: 22px; }
+.call-actions { display: flex; justify-content: center; gap: 14px; padding: 4px 0 6px; flex-wrap: wrap; }
+.call-btn { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--sunk); color: var(--ink); }
+.call-btn:hover { background: var(--on); }
+.call-btn.off { background: #6a756f; color: #fff; }
+.call-btn.accept { background: #1a9b63; color: #fff; }
+.call-btn.danger { background: #d54a43; color: #fff; }
+@media (max-width: 760px) {
+  .call-card { padding: 12px; gap: 12px; }
+  .call-media { min-height: 48dvh; }
+  .call-local { width: 34vw; right: 10px; bottom: 10px; }
+  .call-top h2 { font-size: 24px; }
+}
